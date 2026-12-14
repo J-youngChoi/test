@@ -197,7 +197,8 @@ def observe_contact(client):
     before = FormSubmission.objects.count()
     p = client.post('/contact-us/', CONTACT_POST)
     after = FormSubmission.objects.count()
-    stored = json.loads(FormSubmission.objects.order_by('-id').first().form_data)
+    raw = FormSubmission.objects.order_by('-id').first().form_data
+    stored = json.loads(raw) if isinstance(raw, str) else raw  # 새 Wagtail은 JSONField라 dict로 돌려준다
     return {'get_status': g.status_code, 'fields': fields, 'purposes': purposes,
             'post_status': p.status_code, 'thanks': 'Thanks! We\'ve received your message and will get back to you shortly.' in soup_of(p).get_text(' ', strip=True),
             'saved_count_delta': after - before, 'stored': stored}
